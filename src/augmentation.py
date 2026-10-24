@@ -3,13 +3,8 @@ import numpy as np
 from tensorflow import keras
 from tensorflow.keras import layers
 
+from src.constants import HEIGHT, WIDTH, COPIES_PER_IMAGE, LOAD_HEIGHT, LOAD_WIDTH
 from src.utils.files import folder_not_empty
-
-HEIGHT, WIDTH = 180, 180
-# Images are loaded a bit larger than the target size so RandomCrop has room to crop from.
-LOAD_HEIGHT, LOAD_WIDTH = HEIGHT + 20, WIDTH + 20
-TRAINING_BATCH_SIZE = 32
-COPIES_PER_IMAGE = 5
 
 basic_augmentation = keras.Sequential([
         layers.RandomRotation(0.2),
