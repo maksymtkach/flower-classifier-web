@@ -3,7 +3,7 @@ import numpy as np
 import pandas
 import tensorflow as tf
 from hydra.utils import instantiate
-from keras.src.layers import Rescaling
+from keras.src.layers import Rescaling, Dropout
 from omegaconf import OmegaConf
 from tensorflow import keras
 from keras.layers import Dense
@@ -32,6 +32,7 @@ def build_model(config):
     dnn_model.add(imported_model)
     # dnn_model.add(Flatten())
     dnn_model.add(Dense(512, activation='relu'))
+    dnn_model.add(Dropout(config.model.dropout))
     dnn_model.add(Dense(5, activation='softmax'))
 
     configured_optimizer = instantiate(config.model.optimizer)
