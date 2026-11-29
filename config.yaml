@@ -1,6 +1,0 @@
-model:
-  seed: 123
-  dropout: 0.5
-  optimizer:
-    _target_: tensorflow.keras.optimizers.Adam
-    learning_rate: 0.0005

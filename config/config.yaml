@@ -1,0 +1,15 @@
+seed: 123
+
+model:
+  dropout: 0.5
+  optimizer:
+    _target_: tensorflow.keras.optimizers.Adam
+    learning_rate: 0.0005
+
+data:
+  raw_dir: data/flower_photos
+  split_dir: data/split
+  augmented_train_dir: data/augmented/train
+  split:
+    train: 0.7
+    val: 0.15
