@@ -105,4 +105,47 @@ tensorflow-metal 1.2.0 (from EXP-002 onwards)
 - Train loss decreases steadily over all 10 epochs, but val_loss reaches its minimum (~0.18) at epoch 3 and then rises again, while val_accuracy plateaus around 0.93–0.94. This indicates the model starts to overfit after epoch 3.
 - Small jumps in the validation curves are partly noise: with ~730 validation images, 1% accuracy corresponds to about 7 images.
 
-**Conclusion / decision:** the input to the backbone is now correct, so this run is the baseline for hyperparameter tuning. Next step: reduce overfitting with dropout in the head (EXP-004).
+**Conclusion / decision:** the input to the backbone is now correct, so this run is the baseline for hyperparameter tuning.
+
+### EXP-004 (Dropout sweep)
+
+- **Date:** 2026-11-29
+- **MLflow runs:** dropout 0: TODO, dropout 0.3: TODO, dropout 0.5: `welcoming-fly-403`
+
+**Results**
+
+| dropout | train acc | val acc | train loss | val loss |
+|---|---|---|---|---|
+| 0 | 0.972 | 0.938 | 0.077 | 0.239 |
+| 0.3 | 0.958 | 0.941 | 0.123 | 0.207 |
+| 0.5 | 0.942 | 0.945 | 0.166 | 0.165 |
+
+**Observations:**
+- Val accuracy barely changes (difference ≈ 5 images).
+- Val loss improves with more dropout, and the train/val gap disappears at 0.5.
+- With dropout 0.5, val_loss keeps decreasing until the last epoch instead of rising after epoch 3.
+
+**Conclusion:** dropout 0.5 looked best, but see EXP-005: one run per value turned out not to be enough
+to confirm this.
+
+### EXP-005 (Run-to-run variance / global seed)
+
+- **Date:** 2026-11-29
+- **MLflow runs:** `welcoming-fly-403` (no seed), `adaptable-sponge-677` (seed 123)
+
+**Results**
+
+| run | train acc | val acc | val loss |
+|---|---|---|---|
+| no seed | 0.942 | 0.945 | 0.165 |
+| seed 123 | 0.943 | 0.930 | 0.230 |
+
+**Observations:**
+- A seed does not make a model better or worse; these are simply two different random starts
+  with an identical configuration.
+- The difference in val loss (0.165 vs 0.230) is almost as large as the whole effect of dropout in EXP-004.
+
+**Conclusion:** single runs are not reliable enough to compare close configurations.
+From now on: early stopping with `restore_best_weights` (metrics from the best epoch instead of the noisy
+last one) and several seeds per configuration, comparing the mean.
+

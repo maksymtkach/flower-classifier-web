@@ -1,5 +1,5 @@
 from pathlib import Path
-
+# TODO: get rid of constants -> move to config
 HEIGHT, WIDTH = 224, 224
 FLOWERS_DATASET_URL = "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -9,4 +9,4 @@ TRAINING_BATCH_SIZE = 32
 
 # Images are loaded a bit larger than the target size so RandomCrop has room to crop from.
 LOAD_HEIGHT, LOAD_WIDTH = HEIGHT + 20, WIDTH + 20
-COPIES_PER_IMAGE = 5
+COPIES_PER_IMAGE = config.augmentation

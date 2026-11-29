@@ -14,6 +14,7 @@ log = logging.getLogger(__name__)
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 SUBSET_NAMES = ("train", "val", "test")
 
+# TODO: split_data explanation
 
 def split_files(files, train_ratio, val_ratio, seed):
     if not 0 < train_ratio < 1 or not 0 <= val_ratio < 1 or train_ratio + val_ratio >= 1:
