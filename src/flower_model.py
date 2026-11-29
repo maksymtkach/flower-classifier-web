@@ -83,6 +83,8 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 
 @hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config')
 def main(config):
+    tf.keras.utils.set_random_seed(config.seed)
+
     mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
 
     mlflow.set_experiment("flower-classifier-exp")
