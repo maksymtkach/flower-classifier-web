@@ -1,10 +1,14 @@
 import cv2
 import numpy as np
+import pandas
 import tensorflow as tf
 from hydra.utils import instantiate
+from keras.src.layers import Rescaling
+from omegaconf import OmegaConf
 from tensorflow import keras
 from keras.layers import Dense
 import hydra
+import mlflow
 
 from src.constants import HEIGHT, WIDTH, PROJECT_ROOT, AUGMENTED_DIR
 from src.prepare_data import load_datasets
@@ -15,7 +19,8 @@ def build_model(config):
     imported_model = tf.keras.applications.MobileNetV2(
         include_top=False,
         input_shape=(HEIGHT, WIDTH, 3),
-        pooling='avg', classes=5,
+        pooling='avg',
+        classes=5,
         weights='imagenet')
     for layer in imported_model.layers:
         layer.trainable = False
@@ -23,6 +28,7 @@ def build_model(config):
     imported_model.summary()
 
     dnn_model = keras.Sequential()
+    dnn_model.add(Rescaling(scale=1./127.5, offset=-1))
     dnn_model.add(imported_model)
     # dnn_model.add(Flatten())
     dnn_model.add(Dense(512, activation='relu'))
@@ -57,15 +63,46 @@ def predict_image(dnn_model, image_path, image_cat):
     print("The predicted category is", predicted_class)
     return predicted_class
 
-@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config-example')
+def flatten_dict(config: dict, prefix: str = "") -> dict:
+    result = {}
+
+    for key, value in config.items():
+        name = f"{prefix}.{key}" if prefix else key
+
+        if key == "_target_":
+            result[prefix or key] = value.rsplit(".", 1)[-1]
+
+        elif isinstance(value, dict):
+            result.update(flatten_dict(value, name))
+
+        elif value is not None:
+            result[name] = value
+
+    return result
+
+@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config')
 def main(config):
+    mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
+
+    mlflow.set_experiment("flower-classifier-exp")
+
     train_set, validation_set, image_cat = load_datasets(AUGMENTED_DIR)
-    dnn_model = build_model(config)
-    train_model(dnn_model, train_set, validation_set)
 
-    sample_image = list((AUGMENTED_DIR / 'sunflowers').glob('*'))[1]
-    predict_image(dnn_model, sample_image, image_cat)
+    mlflow.keras.autolog()
 
+    with mlflow.start_run():
+        params = OmegaConf.to_container(config, resolve=True)
+        mlflow.log_params(flatten_dict(params))
+        mlflow.log_text(
+            OmegaConf.to_yaml(config, resolve=True),
+            "config.yaml"
+        )
+
+        dnn_model = build_model(config)
+        train_model(dnn_model, train_set, validation_set)
+
+        sample_image = list((AUGMENTED_DIR / 'sunflowers').glob('*'))[1]
+        predict_image(dnn_model, sample_image, image_cat)
 
 if __name__ == "__main__":
     main()
