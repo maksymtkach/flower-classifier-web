@@ -9,4 +9,3 @@ TRAINING_BATCH_SIZE = 32
 
 # Images are loaded a bit larger than the target size so RandomCrop has room to crop from.
 LOAD_HEIGHT, LOAD_WIDTH = HEIGHT + 20, WIDTH + 20
-COPIES_PER_IMAGE = config.augmentation

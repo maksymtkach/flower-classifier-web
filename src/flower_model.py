@@ -40,7 +40,7 @@ def build_model(config):
     return dnn_model
 
 
-def train_model(dnn_model, train_set, validation_set, epochs=10):
+def train_model(dnn_model, train_set, validation_set, epochs):
     """Train the model and return the training history."""
     history = dnn_model.fit(
         train_set,
@@ -81,7 +81,7 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 
     return result
 
-@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config')
+@hydra.main(version_base="1.3", config_path="../config", config_name='config')
 def main(config):
     tf.keras.utils.set_random_seed(config.seed)
 
@@ -89,7 +89,7 @@ def main(config):
 
     mlflow.set_experiment("flower-classifier-exp")
 
-    train_set, validation_set, image_cat = load_datasets(AUGMENTED_DIR)
+    train_set, validation_set, image_cat = load_datasets(config)
 
     mlflow.keras.autolog()
 
@@ -102,7 +102,7 @@ def main(config):
         )
 
         dnn_model = build_model(config)
-        train_model(dnn_model, train_set, validation_set)
+        train_model(dnn_model, train_set, validation_set, config.model.epochs)
 
         sample_image = list((AUGMENTED_DIR / 'sunflowers').glob('*'))[1]
         predict_image(dnn_model, sample_image, image_cat)
