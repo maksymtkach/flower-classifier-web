@@ -7,4 +7,5 @@ src/outputs/
 outputs/
 mlartifacts/
 mlflow.db
+multirun/
 

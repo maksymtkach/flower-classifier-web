@@ -6,4 +6,4 @@ Made by Maksym Tkach (as an individual project for Data & AI 6)
 
 To start MLflow server (and UI) using SQLite as the backend store
 
-```mlfow ui```
+```mlflow ui```
