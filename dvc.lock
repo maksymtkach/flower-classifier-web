@@ -1,0 +1,59 @@
+schema: '2.0'
+stages:
+  split:
+    cmd: python -m src.split_data
+    deps:
+    - path: data/flower_photos
+      hash: md5
+      md5: 55cc0c7798445a0127aa208920a762bc.dir
+      size: 232870184
+      nfiles: 3671
+    - path: src/split_data.py
+      hash: md5
+      md5: 198e49744b0aafa839148ef96a69e1d9
+      size: 1932
+    params:
+      config/config.yaml:
+        data.split:
+          train: 0.7
+          val: 0.15
+        seed: 123
+    outs:
+    - path: data/split
+      hash: md5
+      md5: 4ec52d38f541aea39836913b7879bef9.dir
+      size: 232452135
+      nfiles: 3670
+  augment:
+    cmd: python -m src.augmentation
+    deps:
+    - path: data/split/train
+      hash: md5
+      md5: 0b3dcf5a457ef8e5dcce68eeb4c82547.dir
+      size: 162325069
+      nfiles: 2567
+    - path: src/augmentation.py
+      hash: md5
+      md5: 7698c24b13692b8635f7fd773770bd72
+      size: 3196
+    params:
+      config/config.yaml:
+        augmentation:
+          load_height: 244
+          load_width: 244
+          copies_per_image: 2
+          rotation: 0.1
+          zoom: 0.15
+          contrast: 0.2
+          brightness: 0.2
+          flip: horizontal
+        image:
+          height: 224
+          width: 224
+        seed: 123
+    outs:
+    - path: data/augmented/train
+      hash: md5
+      md5: 1316e4781f66343d4a5f5748da98da01.dir
+      size: 180628965
+      nfiles: 7701

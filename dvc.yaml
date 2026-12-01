@@ -1,0 +1,25 @@
+stages:
+  split: # name of the stage
+    cmd: python -m src.split_data # what command to run
+    deps: # on what it depends so when changed any of these it will be triggered
+    - data/flower_photos # actual data
+    - src/split_data.py # script that decides how to split data so change should rerun the pipeline
+    - src/utils/files.py
+    params: # values DVC watches
+    - config/config.yaml:
+      - data.split
+      - seed # if seed changes both stages rerun
+    outs: # tells DVC what the stage produces so it can cache, restore and connect the stages
+    - data/split # DVC works out the order from the connections (out)
+  augment: # for augmentation
+    cmd: python -m src.augmentation
+    deps:
+    - data/split/train # DVC works out the order from the connections (in)
+    - src/augmentation.py
+    params:
+    - config/config.yaml:
+      - augmentation
+      - image
+      - seed
+    outs:
+    - data/augmented/train
