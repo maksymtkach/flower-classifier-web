@@ -1,0 +1,2 @@
+# Same bytes on macOS, Linux and Windows, so DVC sees the same file hashes everywhere.
+* text=auto eol=lf

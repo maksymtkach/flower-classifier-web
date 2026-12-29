@@ -1,24 +1,13 @@
-import os
 import tarfile
 from pathlib import Path
 
-def folder_not_empty(path) -> bool:
-    if len(os.listdir(path)) != 0:
-        return True
-    return False
 
-def extract_tar(file_path, destination_dir):
-    file_name, file_ext = os.path.splitext(Path(file_path).name)
-    path = destination_dir / file_name
-    if path.exists() and folder_not_empty(path):
-        print("There is data in preferred directory", path)
-        return path
+def folder_not_empty(path: Path) -> bool:
+    """Return True if the folder exists and contains something."""
+    return path.is_dir() and any(path.iterdir())
 
-    with tarfile.open(file_path, 'r:gz') as tar:
+
+def extract_tar(file_path: Path, destination_dir: Path) -> None:
+    with tarfile.open(file_path, "r:gz") as tar:
         tar.extractall(path=destination_dir, filter="data")
-        print(file_path, 'extracted to', path)
-        return path
-
-def delete_file(file_path):
-    os.remove(file_path)
-    print(file_path, "removed")
+    print(file_path, "extracted to", destination_dir)

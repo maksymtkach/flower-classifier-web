@@ -1,24 +1,18 @@
+from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
-from pathlib import Path
 
 
-def download_file_from_url(url, path):
-    """Download file from url into preferred directory"""
+def download_file_from_url(url: str, directory: Path) -> Path:
+    """Download a file into a directory and return its path."""
+    directory.mkdir(parents=True, exist_ok=True)
+    file_path = directory / Path(urlparse(url).path).name
 
-    file_path = path / Path(urlparse(url).path).name
-
-    if file_path.exists():
-        print(file_path, 'already exists')
-        return file_path
-
-    path.mkdir(parents=True, exist_ok=True)
-
-    with requests.get(url, stream=True) as response:
+    with requests.get(url, stream=True, timeout=60) as response:
         response.raise_for_status()
-        with open(file_path, 'wb') as f:
-            f.write(response.raw.read())
-            print(file_path, 'downloaded')
-
+        with open(file_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                f.write(chunk)
+    print(file_path, "downloaded")
     return file_path

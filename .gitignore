@@ -1,4 +1,11 @@
 __pycache__/
 *.pyc
 .idea/
+.venv/
 venv/
+.pytest_cache/
+.ruff_cache/
+mlruns/
+mlartifacts/
+mlflow.db
+.env

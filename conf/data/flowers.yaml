@@ -1,0 +1,12 @@
+# Data preparation settings. DVC reruns the affected stages when these change.
+split:
+  seed: 42
+  val_fraction: 0.15
+  test_fraction: 0.15
+
+augment:
+  seed: 42
+  image_size: 180
+  crop_margin: 20 # images are loaded this much larger, so RandomCrop has room to move
+  rotation: 0.2 # fraction of a full turn, in both directions
+  copies_per_image: 5 # training images only

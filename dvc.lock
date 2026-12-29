@@ -1,0 +1,55 @@
+schema: '2.0'
+stages:
+  split:
+    cmd: python -m src.split_data
+    deps:
+    - path: data/flower_photos
+      hash: md5
+      md5: 55cc0c7798445a0127aa208920a762bc.dir
+      size: 232870184
+      nfiles: 3671
+    - path: src/split_data.py
+      hash: md5
+      md5: eb1694e8b75ca1f3470d9ca5e9cf898f
+      size: 2000
+    params:
+      conf/data/flowers.yaml:
+        split:
+          seed: 42
+          val_fraction: 0.15
+          test_fraction: 0.15
+    outs:
+    - path: data/splits.csv
+      hash: md5
+      md5: ad06e8f29175d8e909b4b89ca7a74266
+      size: 150728
+  augment:
+    cmd: python -m src.augment_data
+    deps:
+    - path: data/flower_photos
+      hash: md5
+      md5: 55cc0c7798445a0127aa208920a762bc.dir
+      size: 232870184
+      nfiles: 3671
+    - path: data/splits.csv
+      hash: md5
+      md5: ad06e8f29175d8e909b4b89ca7a74266
+      size: 150728
+    - path: src/augment_data.py
+      hash: md5
+      md5: 0f95698b40c374d66dc90613891169f9
+      size: 2339
+    params:
+      conf/data/flowers.yaml:
+        augment:
+          seed: 42
+          image_size: 180
+          crop_margin: 20
+          rotation: 0.2
+          copies_per_image: 5
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: edbd86ef8827cbdc8f15099189380532.dir
+      size: 296779684
+      nfiles: 16492

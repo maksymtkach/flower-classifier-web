@@ -1,0 +1,23 @@
+stages:
+  split:
+    cmd: python -m src.split_data
+    deps:
+      - data/flower_photos
+      - src/split_data.py
+    params:
+      - conf/data/flowers.yaml:
+          - split
+    outs:
+      - data/splits.csv:
+          cache: false # small text file, versioned in Git
+  augment:
+    cmd: python -m src.augment_data
+    deps:
+      - data/flower_photos
+      - data/splits.csv
+      - src/augment_data.py
+    params:
+      - conf/data/flowers.yaml:
+          - augment
+    outs:
+      - data/processed
