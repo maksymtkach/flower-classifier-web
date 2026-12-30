@@ -4,12 +4,14 @@ import cv2
 import numpy as np
 import tensorflow as tf
 from hydra.utils import instantiate
-from keras.src.layers import Rescaling, Dropout
+from keras.src.layers import Rescaling, Dropout, Input
 from omegaconf import OmegaConf
 from tensorflow import keras
 from keras.layers import Dense
 import hydra
 import mlflow
+
+from src.evaluation import get_confusion_matrix, get_training_curves
 from src.prepare_data import load_datasets
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +29,7 @@ def build_model(config):
     imported_model.summary()
 
     dnn_model = keras.Sequential()
+    dnn_model.add(Input(shape=(config.image.height, config.image.width, 3)))
     dnn_model.add(Rescaling(scale=1./127.5, offset=-1))
     dnn_model.add(imported_model)
     # dnn_model.add(Flatten())
@@ -102,10 +105,17 @@ def main(config):
         )
 
         dnn_model = build_model(config)
-        train_model(dnn_model, train_set, validation_set, config.model.epochs)
+        history = train_model(dnn_model, train_set, validation_set, config.model.epochs)
 
-        sample_image = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'sunflowers').glob('*'))[1]
-        predict_image(config, dnn_model, sample_image, image_cat)
+        # sample_image = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'sunflowers').glob('*'))[1]
+        # predict_image(config, dnn_model, sample_image, image_cat)
+
+        predict = dnn_model.predict(validation_set)
+        all_labels = [labels.numpy() for images, labels in validation_set]
+        mlflow.log_figure(get_confusion_matrix(y_true=np.concatenate(all_labels), y_pred=np.argmax(predict, axis=1), labels=image_cat), 'confusion_matrix.png')
+        mlflow.log_figure(get_training_curves(history.history), 'training_curves.png')
+
+
 
 if __name__ == "__main__":
     main()
