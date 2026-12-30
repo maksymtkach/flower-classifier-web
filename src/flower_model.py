@@ -61,7 +61,7 @@ def train_model(config, dnn_model, train_set, validation_set):
 
 
 def predict_image(config, dnn_model, image_path, image_cat):
-    """Run inference on a single image and print the predicted category."""
+    """Run inference on a single image (by path) and print the predicted category."""
     image = cv2.imread(str(image_path))
     image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     image_resized = cv2.resize(image, (config.image.height, config.image.width))
@@ -100,6 +100,9 @@ def main(config):
     mlflow.set_experiment(config.mlflow.experiment_name)
 
     train_set, validation_set, image_cat = load_datasets(config)
+
+    if train_set.class_names != config.data.class_names:
+        raise ValueError(f"Class mismatch between {train_set.class_names} and {config.data.class_names}")
 
     mlflow.keras.autolog()
 

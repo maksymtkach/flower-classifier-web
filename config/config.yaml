@@ -9,6 +9,7 @@ image:
   width: 224
 
 model:
+  path: models/flower_model.keras
   hidden_units: 512
   num_classes: 5
   epochs: 10
@@ -26,6 +27,7 @@ data:
   raw_dir: data/flower_photos
   split_dir: data/split
   augmented_train_dir: data/augmented/train
+  class_names: ['daisy', 'dandelion', 'roses', 'sunflowers', 'tulips']
   split:
     train: 0.7
     val: 0.15
