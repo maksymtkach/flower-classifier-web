@@ -28,7 +28,30 @@ jobs:
 
       - name: Run tests
         run: uv run pytest --cov=src --cov-fail-under=75
+  build:
+    needs: test # never publish something whose tests fail
+    if: github.ref == 'refs/heads/main' # pull requests are tested, not published
+    runs-on: ubuntu-latest
+    permissions: # lets the automatic token store containers
+      contents: read
+      packages: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Log in
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/maksymtkach/flower-classifier-web:latest
 
 
 
