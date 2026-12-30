@@ -78,8 +78,44 @@ This is where data leak happens
    **Note:** the new pipeline used 5 epochs, made 2 augmented copies per image, while the old one used 10 epochs, made 5 augmented copies per image
    **Conclusion:** data leak was solved; diff in train and val acc points to overfitting; other diff could impact the results
 
-## EXP-006 (Leak-free split)
+## EXP-006 (Baseline (model not saved) on `5678e5c2`)
 
+1. **What did I want to find out:** wanted to test whether the baseline model can be trained successfully after all fixes
+2. **What did I change:** I moved all hardcoded values to config file
+3. **What surprised me, or what did I see:** I noticed that models for `Smoke test: leak-free split` and for this run were labeled as `Failed` while runs were `Finished`
+4. **What was the problem:** `Finished` means the script ran to the end. `Failed` means MLflow couldn't save the trained model. 
+Probably moving to uv upgraded Keras to newer version that caused the problem with incompatible input values between MLflow and Keras.
+5. **What did I decide because of it:** I changed Sequential to Input with shape
 
+### Points to clarify:
+- include_top, pooling, weights(?? so imagenet is not just dataset, but more dataset + weights)
+- Sequential - the box to put layers in
+- Input vs input_shape
+- Dense
+- Rescaling
+- activations
+- optimizer and loss
 
+## EXP-007 (Smoke test: log figures on `38a59c74`)
 
+1. **What did I change:** I implemented Confusion Matrix / Training curves plotting, fixed the problem with incompatibility so model can be saved afterward
+2. **What surprised me, or what did I see:** Training curve seems to be invalid but actually it is because run had only one epoch
+3. **What succeed:** first epoch of the smoke test also matches the old baseline exactly (Input didn't change anything);
+matrix is correct too ()
+4. **What did I decide because of it:** to run the full baseline (expected: same numbers as in EXP-006 / Baseline (model not saved))
+
+## EXP-008 (Baseline: leak-free split on `38a59c74` with `epochs=10`)
+
+1. **What surprised me, or what did I see:** validation loss is growing after 3rd epoch which indicates overfitting
+2. **What did I decide because of it:** create a callback for early stopping (put values for patience and monitor in config) to stop training and save best model
+
+# Web Development
+
+## Async def vs def
+1. `async` is a good fit when your code mostly waits, for a database or another website for example (at every `await` our app can do something else)
+2. `model.predict` doesn't wait, it calculates (Keras's predict is a normal function: it starts calculating immediately and returns the finished answer)
+3. Difference between JS and Python:
+   - `await` is allowed on a normal func but useless because the func still blocks while it runs
+   - `await` gives an error when run on a normal func
+4. `await file.read()` is the async version (inside `async def`)
+5. `file.file.read()` is the normal version
