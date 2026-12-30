@@ -26,7 +26,9 @@ def predict(model, image_array, categories):
 
 @hydra.main(version_base=None, config_path="../config", config_name="config")
 def main(config) -> None:
-    raw_bytes = list((PROJECT_ROOT / "data" / "split" / "test" / "daisy").glob("*"))[1].read_bytes()
+    raw_bytes = list((PROJECT_ROOT / "data" / "split" / "test" / "daisy").glob("*"))[
+        1
+    ].read_bytes()
     model = keras.models.load_model(config.model.path)
     image_array = prepare_image(config, raw_bytes)
     print(predict(model, image_array, config.data.class_names))

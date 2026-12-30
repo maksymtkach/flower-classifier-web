@@ -17,13 +17,13 @@
 
 1. **What did I change:** 
 ```python
-@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config')
+@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name="config")
 def main(config):
     # where the mlflow logbook is
     mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
     # opens the right chapter
     mlflow.set_experiment("flower-classifier-exp")
-    
+
     train_set, validation_set, image_cat = load_datasets(AUGMENTED_DIR)
     # records loss and accuracy per epoch, optimizer settings and the trained model
     mlflow.keras.autolog()
@@ -34,10 +34,7 @@ def main(config):
         params = OmegaConf.to_container(config, resolve=True)
         mlflow.log_params(flatten_dict(params))
         # attaches the full config as a file
-        mlflow.log_text(
-            OmegaConf.to_yaml(config, resolve=True),
-            "config.yaml"
-        )
+        mlflow.log_text(OmegaConf.to_yaml(config, resolve=True), "config.yaml")
 ```
 
 ## EXP-004 (Basic Dropout [0, 0.3, 0.5])
@@ -142,3 +139,14 @@ matrix is correct too ()
 11. `src/utils/files.py:12:16`(note): Unpacked variable `file_ext` is never used -> Prefix it with an underscore or any other dummy variable pattern
 
 Note: `uv run ruff check src --fix --unsafe-fixes` was safe
+
+# Pytest
+
+- `@pytest.fixture` - test functions request fixtures they require by declaring them as arguments
+- `@pytest.fixture(autouse=True)` - fixture happens automatically, both tests are affected by it, even though neither test requested it
+- `@pytest.mark.parametrize` - enables parametrization of arguments for a test function (num of combinations = num of test runs)
+
+# GitHub Actions
+
+Gives an empty Linux container for a few minutes after every push, and follows the list of steps on it
+
