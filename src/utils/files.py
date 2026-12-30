@@ -1,15 +1,14 @@
 import os
-import tarfile
 import shutil
+import tarfile
 from pathlib import Path
 
+
 def folder_not_empty(path) -> bool:
-    if len(os.listdir(path)) != 0:
-        return True
-    return False
+    return len(os.listdir(path)) != 0
 
 def extract_tar(file_path, destination_dir):
-    file_name, file_ext = os.path.splitext(Path(file_path).name)
+    file_name, _file_ext = os.path.splitext(Path(file_path).name)
     path = destination_dir / file_name
     if path.exists() and folder_not_empty(path):
         print("There is data in preferred directory", path)

@@ -1,13 +1,13 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from PIL import UnidentifiedImageError
-from fastapi import FastAPI, UploadFile, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from omegaconf import OmegaConf
 from keras.models import load_model
+from omegaconf import OmegaConf
+from PIL import UnidentifiedImageError
 
-from src.predict import prepare_image, predict
+from src.predict import predict, prepare_image
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,5 +36,5 @@ def predict_flower(file: UploadFile):
         image = prepare_image(app.state.config, f_bytes)
         pred_class, confidence = predict(app.state.model, image, app.state.config.data.class_names)
         return {"prediction": pred_class, "confidence": float(confidence)}
-    except UnidentifiedImageError as e:
-        raise HTTPException(status_code=400, detail=f"This file isn't a readable image")
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="This file isn't a readable image")

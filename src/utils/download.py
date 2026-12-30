@@ -1,7 +1,7 @@
+from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
-from pathlib import Path
 
 
 def download_file_from_url(url, path):

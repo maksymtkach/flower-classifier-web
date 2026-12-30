@@ -1,15 +1,15 @@
 from pathlib import Path
 
 import cv2
+import hydra
+import mlflow
 import numpy as np
 import tensorflow as tf
 from hydra.utils import instantiate
-from keras.src.layers import Rescaling, Dropout, Input
+from keras.layers import Dense
+from keras.src.layers import Dropout, Input, Rescaling
 from omegaconf import OmegaConf
 from tensorflow import keras
-from keras.layers import Dense
-import hydra
-import mlflow
 
 from src.evaluation import get_confusion_matrix, get_training_curves
 from src.prepare_data import load_datasets

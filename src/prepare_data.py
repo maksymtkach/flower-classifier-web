@@ -1,11 +1,12 @@
 from pathlib import Path
 
+import hydra
+import tensorflow as tf
 from hydra.utils import to_absolute_path
 from omegaconf import DictConfig
-import hydra
+
 from src.utils.download import download_file_from_url
-import tensorflow as tf
-from src.utils.files import extract_tar, delete_file
+from src.utils.files import delete_file, extract_tar
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

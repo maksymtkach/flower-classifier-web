@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 import numpy
+from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+
 
 def get_training_curves(history):
     '''Compare training and validation accuracy and loss'''

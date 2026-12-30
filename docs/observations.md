@@ -119,3 +119,26 @@ matrix is correct too ()
    - `await` gives an error when run on a normal func
 4. `await file.read()` is the async version (inside `async def`)
 5. `file.file.read()` is the normal version
+
+# Ruff
+
+1. `uv run ruff check src` - lists each problem with its file, line and a code, such as F401 for an unused import
+2. `uv run ruff check src --fix` - to fix
+3. `uv run ruff format src` - to format
+4. `uv run ruff check src --select D103` - lists every func without docstring
+
+## First `ruff check src` on `dd8c6c7d` - 11 errors
+
+1. `src/augmentation.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+2. `src/evaluation.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+3. `src/flower_model.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+4. `src/flower_web.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+5. `src/flower_web.py:39:38`: Local variable `e` is assigned to but never used -> Remove assignment to unused variable `e`
+6. `src/flower_web.py:40:53`: f-string without any placeholders -> Remove extraneous `f` prefix
+7. `src/prepare_data.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+8. `src/utils/download.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+9. `src/utils/files.py:1:1`: Import block is un-sorted or un-formatted -> Organize imports (order)
+10. `src/utils/files.py:7:5`(note): Return the condition `len(os.listdir(path)) != 0` directly -> Replace with `return len(os.listdir(path)) != 0`
+11. `src/utils/files.py:12:16`(note): Unpacked variable `file_ext` is never used -> Prefix it with an underscore or any other dummy variable pattern
+
+Note: `uv run ruff check src --fix --unsafe-fixes` was safe

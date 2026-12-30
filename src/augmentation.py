@@ -1,14 +1,15 @@
-import cv2
-import numpy as np
-from tensorflow import keras
-from tensorflow.keras import layers
 import logging
 import shutil
 from pathlib import Path
+
+import cv2
 import hydra
+import numpy as np
 import tensorflow as tf
 from hydra.utils import to_absolute_path
 from omegaconf import DictConfig
+from tensorflow import keras
+from tensorflow.keras import layers
 
 log = logging.getLogger(__name__)
 
