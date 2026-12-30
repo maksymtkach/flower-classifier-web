@@ -1,0 +1,85 @@
+# Data
+
+# Experiments
+
+## EXP-001 (Initial run)
+
+1. **What did I want to find out:** this was an initial run to see how everything (Mlflow, Hydra and dvc) works together
+2. **What surprised me, or what did I see:** training took 35 mins
+3. **What did I decide because of it:** move training to the Apple GPU via `tensorflow-metal` to shorten the experiment cycle
+
+## EXP-002 (Run (tensorflow-metal))
+
+1. **What did I want to find out:** whether moving to the Apple GPU can shorten the experiment cycle
+2. **What did I change:** added `tensorflow-metal` dep
+
+## EXP-003 (MLflow logging fix)
+
+1. **What did I change:** 
+```python
+@hydra.main(version_base="1.3", config_path=str(PROJECT_ROOT), config_name='config')
+def main(config):
+    # where the mlflow logbook is
+    mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
+    # opens the right chapter
+    mlflow.set_experiment("flower-classifier-exp")
+    
+    train_set, validation_set, image_cat = load_datasets(AUGMENTED_DIR)
+    # records loss and accuracy per epoch, optimizer settings and the trained model
+    mlflow.keras.autolog()
+
+    # starts a new page so everything logged inside the block belongs to this run
+    with mlflow.start_run():
+        # turns the nested Hydra config into flat entries like model.dropout
+        params = OmegaConf.to_container(config, resolve=True)
+        mlflow.log_params(flatten_dict(params))
+        # attaches the full config as a file
+        mlflow.log_text(
+            OmegaConf.to_yaml(config, resolve=True),
+            "config.yaml"
+        )
+```
+
+## EXP-004 (Basic Dropout [0, 0.3, 0.5])
+
+1. **What did I want to find out:** I wanted to see how sweep works, so I selected 3 values for dropout hyperparam
+2. **What did I change:** I added `Dropout` between `Dense` layers and `dropout_sweep.yaml` with values I want to experiment with
+3. **What surprised me, or what did I see:** I was surprised by how this was represented as 3 separate runs
+4. **What did I decide because of it:** I saw that `dropout=0.5` works best because it has highest val accuracy among other dropouts. On the other hand it was suspicious as val acc was 0.944 and train acc was 0.941, so I decided to run another experiment with `dropout=0.5` and introduced seed so runs become reproducible and explainable 
+
+### Points to clarify:
+1. I forgot how sweeping works. Do I need to specify something in command to run training so hydra uses sweep or it is automatically used on fly (cz I remember config.yaml is a base so it is used even with common run
+    > `... --multirun +experiment=dropout_sweep`
+3. Dropout makes specified part of the layer keep results (do not give them to the next layer), right?
+    > At 0.5, a random half of that layer's outputs is set to zero at each training step, so the model can't rely on a few of them. It's switched off during validation.
+
+## EXP-005 (Leak-free split on `6dc744a`)
+
+### Data Leakage Problem
+
+On `85576d7d` (Add train/val/test split stage to DVC pipeline).
+I noticed that `augment_and_save_dataset` (which is used in `prepare_data.py (28 line)`) from `augmentation.py` 
+was basically writing 6 copies of the photo into `flower_photos_augmented/{class}/` (original and augmented copies).
+I was wondering because there was no split at all so all photos were at the same place and this folder was used in essential parts of data loading
+For instance, `flower_model.py` loads images from this exact folder (`load_datasets(AUGMENTED_DIR)`)
+Than in `tf.keras.preprocessing.image_dataset_from_directory` (from `prepare_data.py`) shuffles and splits subsets.
+This is where data leak happens
+
+1. **What did I change (in `9ea97c09` and `6dc744a9`):**
+    - I implemented split_data.py so it can split source data into train/val/test subsets (each original photo goes exactly to one subset); 
+    - added to config.yaml values that were hardcoded previously and moved config files to /config; 
+    - implemented complex reproducible augmentation pipeline; 
+    - make augmentation:main use train as input
+2. **What surprised me, or what did I see:** this run failed (duration is 4.8 mins) but it seems to me that the run failed after training.
+3. **What was the problem:** `list((AUGMENTED_DIR / 'sunflowers').glob('*'))[1]` but this was looking in the old `flower_photos_augmented` which was gone
+4. **Observations (old pipeline -> new pipeline):**
+   - train acc climbed from 0.788 to 0.927
+   - val acc stayed around 0.894
+   **Note:** the new pipeline used 5 epochs, made 2 augmented copies per image, while the old one used 10 epochs, made 5 augmented copies per image
+   **Conclusion:** data leak was solved; diff in train and val acc points to overfitting; other diff could impact the results
+
+## EXP-006 (Leak-free split)
+
+
+
+
