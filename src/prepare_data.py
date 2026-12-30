@@ -1,14 +1,13 @@
 from pathlib import Path
 
 from hydra.utils import to_absolute_path
-
-from src.augmentation import augment_and_save_dataset
-from src.constants import HEIGHT, WIDTH, TRAINING_BATCH_SIZE, FLOWERS_DATASET_URL, DATA_DIR, AUGMENTED_DIR
+from omegaconf import DictConfig
+import hydra
 from src.utils.download import download_file_from_url
-
 import tensorflow as tf
-
 from src.utils.files import extract_tar, delete_file
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # TODO: prepare_data explanation
 
@@ -48,13 +47,14 @@ def load_datasets(config):
 
     return train_set, val_set, image_cat
 
-def main():
+@hydra.main(version_base=None, config_path="../config", config_name="config")
+def main(config: DictConfig) -> None:
     """
     Download and extract the original flower photos dataset.
-    Run once to obtain the raw data; afterwards the raw folder is tracked by DVC.
+    Run once to obtain the raw data; afterward the raw folder is tracked by DVC.
     """
-    file = download_file_from_url(FLOWERS_DATASET_URL, DATA_DIR)
-    data = extract_tar(file, DATA_DIR)
+    file = download_file_from_url(config.data.url, PROJECT_ROOT / 'data')
+    extract_tar(file, PROJECT_ROOT / 'data')
     delete_file(file)
 
 if __name__ == "__main__":

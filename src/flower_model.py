@@ -1,6 +1,7 @@
+from pathlib import Path
+
 import cv2
 import numpy as np
-import pandas
 import tensorflow as tf
 from hydra.utils import instantiate
 from keras.src.layers import Rescaling, Dropout
@@ -9,18 +10,16 @@ from tensorflow import keras
 from keras.layers import Dense
 import hydra
 import mlflow
-
-from src.constants import HEIGHT, WIDTH, PROJECT_ROOT, AUGMENTED_DIR
 from src.prepare_data import load_datasets
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def build_model(config):
     """Build and compile the transfer-learning model based on MobileNetV2 (a much smaller/lighter backbone than ResNet101)."""
     imported_model = tf.keras.applications.MobileNetV2(
         include_top=False,
-        input_shape=(HEIGHT, WIDTH, 3),
+        input_shape=(config.image.height, config.image.width, 3),
         pooling='avg',
-        classes=5,
         weights='imagenet')
     for layer in imported_model.layers:
         layer.trainable = False
@@ -31,9 +30,9 @@ def build_model(config):
     dnn_model.add(Rescaling(scale=1./127.5, offset=-1))
     dnn_model.add(imported_model)
     # dnn_model.add(Flatten())
-    dnn_model.add(Dense(512, activation='relu'))
+    dnn_model.add(Dense(config.model.hidden_units, activation='relu'))
     dnn_model.add(Dropout(config.model.dropout))
-    dnn_model.add(Dense(5, activation='softmax'))
+    dnn_model.add(Dense(config.model.num_classes, activation='softmax'))
 
     configured_optimizer = instantiate(config.model.optimizer)
     dnn_model.compile(optimizer=configured_optimizer, loss='sparse_categorical_crossentropy', metrics=['accuracy'])
@@ -51,10 +50,11 @@ def train_model(dnn_model, train_set, validation_set, epochs):
     return history
 
 
-def predict_image(dnn_model, image_path, image_cat):
+def predict_image(config, dnn_model, image_path, image_cat):
     """Run inference on a single image and print the predicted category."""
     image = cv2.imread(str(image_path))
-    image_resized = cv2.resize(image, (HEIGHT, WIDTH))
+    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    image_resized = cv2.resize(image, (config.image.height, config.image.width))
     image = np.expand_dims(image_resized, axis=0)
     print(image.shape)
 
@@ -85,9 +85,9 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 def main(config):
     tf.keras.utils.set_random_seed(config.seed)
 
-    mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
+    mlflow.set_tracking_uri(uri=config.mlflow.tracking_uri)
 
-    mlflow.set_experiment("flower-classifier-exp")
+    mlflow.set_experiment(config.mlflow.experiment_name)
 
     train_set, validation_set, image_cat = load_datasets(config)
 
@@ -104,8 +104,8 @@ def main(config):
         dnn_model = build_model(config)
         train_model(dnn_model, train_set, validation_set, config.model.epochs)
 
-        sample_image = list((AUGMENTED_DIR / 'sunflowers').glob('*'))[1]
-        predict_image(dnn_model, sample_image, image_cat)
+        sample_image = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'sunflowers').glob('*'))[1]
+        predict_image(config, dnn_model, sample_image, image_cat)
 
 if __name__ == "__main__":
     main()
