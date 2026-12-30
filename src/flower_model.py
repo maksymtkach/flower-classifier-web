@@ -1,6 +1,5 @@
 from pathlib import Path
 
-import cv2
 import hydra
 import mlflow
 import numpy as np
@@ -16,13 +15,15 @@ from src.prepare_data import load_datasets
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+
 def build_model(config):
     """Build and compile the transfer-learning model based on MobileNetV2 (a much smaller/lighter backbone than ResNet101)."""
     imported_model = tf.keras.applications.MobileNetV2(
         include_top=False,
         input_shape=(config.image.height, config.image.width, 3),
-        pooling='avg',
-        weights='imagenet')
+        pooling="avg",
+        weights="imagenet",
+    )
     for layer in imported_model.layers:
         layer.trainable = False
 
@@ -30,15 +31,19 @@ def build_model(config):
 
     dnn_model = keras.Sequential()
     dnn_model.add(Input(shape=(config.image.height, config.image.width, 3)))
-    dnn_model.add(Rescaling(scale=1./127.5, offset=-1))
+    dnn_model.add(Rescaling(scale=1.0 / 127.5, offset=-1))
     dnn_model.add(imported_model)
     # dnn_model.add(Flatten())
-    dnn_model.add(Dense(config.model.hidden_units, activation='relu'))
+    dnn_model.add(Dense(config.model.hidden_units, activation="relu"))
     dnn_model.add(Dropout(config.model.dropout))
-    dnn_model.add(Dense(config.model.num_classes, activation='softmax'))
+    dnn_model.add(Dense(config.model.num_classes, activation="softmax"))
 
     configured_optimizer = instantiate(config.model.optimizer)
-    dnn_model.compile(optimizer=configured_optimizer, loss='sparse_categorical_crossentropy', metrics=['accuracy'])
+    dnn_model.compile(
+        optimizer=configured_optimizer,
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"],
+    )
     return dnn_model
 
 
@@ -47,7 +52,7 @@ def train_model(config, dnn_model, train_set, validation_set):
     callback = keras.callbacks.EarlyStopping(
         monitor=config.model.early_stopping.monitor,
         patience=config.model.early_stopping.patience,
-        restore_best_weights=True # without this, it stops early but keeps the last weights instead of the best
+        restore_best_weights=True,  # without this, it stops early but keeps the last weights instead of the best
     )
 
     history = dnn_model.fit(
@@ -55,24 +60,10 @@ def train_model(config, dnn_model, train_set, validation_set):
         validation_data=validation_set,
         epochs=config.model.epochs,
         shuffle=False,
-        callbacks=[callback]
+        callbacks=[callback],
     )
     return history
 
-
-def predict_image(config, dnn_model, image_path, image_cat):
-    """Run inference on a single image (by path) and print the predicted category."""
-    image = cv2.imread(str(image_path))
-    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    image_resized = cv2.resize(image, (config.image.height, config.image.width))
-    image = np.expand_dims(image_resized, axis=0)
-    print(image.shape)
-
-    model_pred = dnn_model.predict(image)
-    print(model_pred)
-    predicted_class = image_cat[np.argmax(model_pred)]
-    print("The predicted category is", predicted_class)
-    return predicted_class
 
 def flatten_dict(config: dict, prefix: str = "") -> dict:
     result = {}
@@ -91,7 +82,8 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 
     return result
 
-@hydra.main(version_base="1.3", config_path="../config", config_name='config')
+
+@hydra.main(version_base="1.3", config_path="../config", config_name="config")
 def main(config):
     tf.keras.utils.set_random_seed(config.seed)
 
@@ -102,29 +94,31 @@ def main(config):
     train_set, validation_set, image_cat = load_datasets(config)
 
     if train_set.class_names != config.data.class_names:
-        raise ValueError(f"Class mismatch between {train_set.class_names} and {config.data.class_names}")
+        raise ValueError(
+            f"Class mismatch between {train_set.class_names} and {config.data.class_names}"
+        )
 
     mlflow.keras.autolog()
 
     with mlflow.start_run():
         params = OmegaConf.to_container(config, resolve=True)
         mlflow.log_params(flatten_dict(params))
-        mlflow.log_text(
-            OmegaConf.to_yaml(config, resolve=True),
-            "config.yaml"
-        )
+        mlflow.log_text(OmegaConf.to_yaml(config, resolve=True), "config.yaml")
 
         dnn_model = build_model(config)
         history = train_model(config, dnn_model, train_set, validation_set)
 
-        # sample_image = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'sunflowers').glob('*'))[1]
-        # predict_image(config, dnn_model, sample_image, image_cat)
-
         predict = dnn_model.predict(validation_set)
         all_labels = [labels.numpy() for images, labels in validation_set]
-        mlflow.log_figure(get_confusion_matrix(y_true=np.concatenate(all_labels), y_pred=np.argmax(predict, axis=1), labels=image_cat), 'confusion_matrix.png')
-        mlflow.log_figure(get_training_curves(history.history), 'training_curves.png')
-
+        mlflow.log_figure(
+            get_confusion_matrix(
+                y_true=np.concatenate(all_labels),
+                y_pred=np.argmax(predict, axis=1),
+                labels=image_cat,
+            ),
+            "confusion_matrix.png",
+        )
+        mlflow.log_figure(get_training_curves(history.history), "training_curves.png")
 
 
 if __name__ == "__main__":

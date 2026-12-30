@@ -13,25 +13,28 @@ from tensorflow.keras import layers
 
 log = logging.getLogger(__name__)
 
+
 def get_initial_augmentation(config):
-    return keras.Sequential([
-        layers.RandomRotation(config.augmentation.rotation),
-        layers.RandomCrop(config.image.height, config.image.width),
-        layers.RandomFlip(config.augmentation.flip),
-        layers.RandomZoom(config.augmentation.zoom),
-        layers.RandomContrast(config.augmentation.contrast),
-        layers.RandomBrightness(config.augmentation.brightness),
-    ], name="init_data_augmentation")
+    return keras.Sequential(
+        [
+            layers.RandomRotation(config.augmentation.rotation),
+            layers.RandomCrop(config.image.height, config.image.width),
+            layers.RandomFlip(config.augmentation.flip),
+            layers.RandomZoom(config.augmentation.zoom),
+            layers.RandomContrast(config.augmentation.contrast),
+            layers.RandomBrightness(config.augmentation.brightness),
+        ],
+        name="init_data_augmentation",
+    )
 
 
-# TODO: explain the code in details
 def augment_and_save_dataset(config, flowers_data, output_dir=None):
     """Create an augmented copy of the training set on disk.
 
-        For every image in `flowers_data`, save the original resized to the model input size,
-        plus `config.augmentation.copies_per_image` randomly augmented copies, into `output_dir`.
-        The class-subfolder structure is preserved. Returns `output_dir`.
-        """
+    For every image in `flowers_data`, save the original resized to the model input size,
+    plus `config.augmentation.copies_per_image` randomly augmented copies, into `output_dir`.
+    The class-subfolder structure is preserved. Returns `output_dir`.
+    """
     # Always regenerate from scratch: stale files from a previous run with other
     # parameters must not mix with the new ones. DVC decides whether this stage runs at all.
 
@@ -46,11 +49,13 @@ def augment_and_save_dataset(config, flowers_data, output_dir=None):
         out_class_dir = output_dir / class_dir.name
         out_class_dir.mkdir(parents=True, exist_ok=True)
 
-        for image_path in class_dir.glob('*'):
+        for image_path in class_dir.glob("*"):
             image = cv2.imread(str(image_path))
             if image is None:
                 continue
-            image_resized = cv2.resize(image, (config.augmentation.load_width, config.augmentation.load_height))
+            image_resized = cv2.resize(
+                image, (config.augmentation.load_width, config.augmentation.load_height)
+            )
             batch = np.expand_dims(image_resized, axis=0)
 
             original = cv2.resize(image, (config.image.width, config.image.height))
@@ -59,7 +64,9 @@ def augment_and_save_dataset(config, flowers_data, output_dir=None):
             for i in range(config.augmentation.copies_per_image):
                 augmented = augmentation(batch, training=True).numpy()[0]
                 augmented = np.clip(augmented, 0, 255).astype(np.uint8)
-                augmented_path = out_class_dir / f"{image_path.stem}_aug{i}{image_path.suffix}"
+                augmented_path = (
+                    out_class_dir / f"{image_path.stem}_aug{i}{image_path.suffix}"
+                )
                 cv2.imwrite(str(augmented_path), augmented)
 
     print(f"Expanded dataset saved to {output_dir}")
