@@ -6,8 +6,6 @@ import keras.models
 import numpy as np
 from PIL import Image
 
-from src.prepare_data import load_datasets
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def prepare_image(config, image_bytes):
@@ -16,17 +14,17 @@ def prepare_image(config, image_bytes):
     image = image.resize((config.image.width, config.image.height), Image.Resampling.BILINEAR)
     return np.expand_dims(np.array(image), axis=0)
 
-def predict(config, model, image_array, categories):
+def predict(model, image_array, categories):
     """Run inference on a single image; returns the predicted category and p(predicted category)."""
     pred = model.predict(image_array, verbose=0)
-    return categories[int(np.argmax(pred))], np.max(pred), pred
+    return categories[int(np.argmax(pred))], np.max(pred)
 
 @hydra.main(version_base=None, config_path="../config", config_name="config")
 def main(config) -> None:
     raw_bytes = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'daisy').glob('*'))[1].read_bytes()
     model = keras.models.load_model(config.model.path)
     image_array = prepare_image(config, raw_bytes)
-    print(predict(config, model, image_array, config.data.class_names))
+    print(predict(model, image_array, config.data.class_names))
 
 if __name__ == "__main__":
     main()
