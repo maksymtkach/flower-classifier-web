@@ -12,6 +12,10 @@ stages:
       hash: md5
       md5: 198e49744b0aafa839148ef96a69e1d9
       size: 1932
+    - path: src/utils/files.py
+      hash: md5
+      md5: cebae6bf2a014c232608e0bb115876e7
+      size: 874
     params:
       config/config.yaml:
         data.split:
