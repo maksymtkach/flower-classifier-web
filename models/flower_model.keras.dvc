@@ -1,5 +1,0 @@
-outs:
-- md5: 41e47a549daf4250b79a34cac8d6c72d
-  size: 17530851
-  hash: md5
-  path: flower_model.keras
