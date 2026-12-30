@@ -13,6 +13,9 @@ model:
   num_classes: 5
   epochs: 10
   dropout: 0.5
+  early_stopping:
+    monitor: val_loss
+    patience: 3
   optimizer:
     _target_: tensorflow.keras.optimizers.Adam
     learning_rate: 0.0005

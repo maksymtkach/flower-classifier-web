@@ -42,13 +42,20 @@ def build_model(config):
     return dnn_model
 
 
-def train_model(dnn_model, train_set, validation_set, epochs):
-    """Train the model and return the training history."""
+def train_model(config, dnn_model, train_set, validation_set):
+    """Train the model with early stopping and return the training history."""
+    callback = keras.callbacks.EarlyStopping(
+        monitor=config.model.early_stopping.monitor,
+        patience=config.model.early_stopping.patience,
+        restore_best_weights=True # without this, it stops early but keeps the last weights instead of the best
+    )
+
     history = dnn_model.fit(
         train_set,
         validation_data=validation_set,
-        epochs=epochs,
-        shuffle=False
+        epochs=config.model.epochs,
+        shuffle=False,
+        callbacks=[callback]
     )
     return history
 
@@ -105,7 +112,7 @@ def main(config):
         )
 
         dnn_model = build_model(config)
-        history = train_model(dnn_model, train_set, validation_set, config.model.epochs)
+        history = train_model(config, dnn_model, train_set, validation_set)
 
         # sample_image = list((PROJECT_ROOT / 'data' / 'split' / 'test' / 'sunflowers').glob('*'))[1]
         # predict_image(config, dnn_model, sample_image, image_cat)
