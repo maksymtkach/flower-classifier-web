@@ -51,7 +51,10 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/maksymtkach/flower-classifier-web:latest
+          # every version stays available
+          tags: |
+            ghcr.io/maksymtkach/flower-classifier-web:latest
+            ghcr.io/maksymtkach/flower-classifier-web:${{ github.sha }} 
 
 
 
