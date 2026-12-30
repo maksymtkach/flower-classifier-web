@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Flower Classifier</title>
+    <style>
+    </style>
+</head>
+<body>
+    <h1>Flowers</h1>
+    <input type="file" id="imagePicker" name="filename" accept="image/*">
+    <button id="btn">Submit</button>
+    <div id="fileElem">
+        <img id="preview" alt="preview" hidden>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const filePicker = document.getElementById("imagePicker");
+        const submitBtn = document.getElementById("btn");
+        const message = document.getElementById("message");
+        const img = document.getElementById("preview");
+
+        filePicker.addEventListener("change", () => {
+            message.textContent = "";
+            img.src = URL.createObjectURL(filePicker.files[0]);
+            img.height = 250;
+            img.hidden = false;
+        });
+
+        submitBtn.addEventListener("click", async () => {
+            if (filePicker.files.length === 0){
+                message.textContent = "Choose a photo first";
+                return;
+            }
+
+            const file = new FormData();
+            file.append("file", filePicker.files[0]);
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Analysing...";
+
+            message.textContent = ""
+
+            try {
+                const res = await fetch("/predict", {
+                    method: "POST",
+                    body: file,
+                })
+                const data = await res.json();
+                if (res.ok) {
+                    message.textContent = `${(data.confidence * 100).toFixed(1)}% - ${data.prediction}`
+                } else {
+                    message.textContent = `Ooops... ${data.detail}`
+                }
+            } catch (e) {
+                message.textContent = "Something went wrong";
+                console.error(e);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Submit";
+            }
+        })
+
+    </script>
+</body>
+</html>

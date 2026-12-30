@@ -3,6 +3,7 @@ from pathlib import Path
 
 from PIL import UnidentifiedImageError
 from fastapi import FastAPI, UploadFile, HTTPException
+from fastapi.responses import FileResponse
 from omegaconf import OmegaConf
 from keras.models import load_model
 
@@ -14,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 async def lifespan(app: FastAPI):
     app.state.config = OmegaConf.load(PROJECT_ROOT / 'config/config.yaml')
     app.state.model = load_model(PROJECT_ROOT / app.state.config.model.path)
+    app.state.project_root = PROJECT_ROOT
     yield
     print('Closing app')
 
@@ -22,6 +24,10 @@ app = FastAPI(lifespan=lifespan)
 @app.get('/health')
 async def health():
     return {"status": "ok"}
+
+@app.get('/')
+async def home():
+    return FileResponse(app.state.project_root / 'src' / 'templates' / 'index.html')
 
 @app.post('/predict')
 def predict_flower(file: UploadFile):

@@ -8,4 +8,5 @@ outputs/
 mlartifacts/
 mlflow.db
 multirun/
+.DS_Store
 
