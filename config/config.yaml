@@ -41,3 +41,9 @@ augmentation:
   contrast: 0.2
   brightness: 0.2
   flip: horizontal
+
+tuning:
+  n_trials: 12
+  learning_rate: [0.00005, 0.002]
+  dropout: [0.2, 0.7]
+  hidden_units: [64, 128, 256, 512]

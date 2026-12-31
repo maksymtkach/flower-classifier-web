@@ -9,4 +9,4 @@ mlartifacts/
 mlflow.db
 multirun/
 .DS_Store
-
+optuna.db
