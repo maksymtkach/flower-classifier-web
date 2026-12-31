@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
 
 
 def get_initial_augmentation(config):
+    """Build the random changes (rotation, crop, flip, ...) from the config."""
     return keras.Sequential(
         [
             layers.RandomRotation(config.augmentation.rotation),

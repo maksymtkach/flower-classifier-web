@@ -10,12 +10,12 @@ stages:
       nfiles: 3671
     - path: src/split_data.py
       hash: md5
-      md5: a4078ebfd0df2ae200084c32a48975f5
-      size: 2004
+      md5: f7ee4e430c18f76c26db4ad1530314a1
+      size: 2255
     - path: src/utils/files.py
       hash: md5
-      md5: 32ca4de68c05d8958342c7649cc159ab
-      size: 846
+      md5: 9d431ef3bdc50410e0669ef22cdb6eb7
+      size: 1094
     params:
       config/config.yaml:
         data.split:
@@ -38,8 +38,8 @@ stages:
       nfiles: 2567
     - path: src/augmentation.py
       hash: md5
-      md5: 747d63db47607d81c6739561dbbeb42c
-      size: 3268
+      md5: 313ae9115d38984d07014a347decdb5d
+      size: 3348
     params:
       config/config.yaml:
         augmentation:

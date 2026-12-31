@@ -16,6 +16,10 @@ SUBSET_NAMES = ("train", "val", "test")
 
 
 def split_files(files, train_ratio, val_ratio, seed):
+    """
+    Divide files at random into train, val and test, without overlap.
+    The same seed always gives the same split. Raises ValueError for invalid ratios.
+    """
     if (
         not 0 < train_ratio < 1
         or not 0 <= val_ratio < 1
@@ -39,6 +43,7 @@ def split_files(files, train_ratio, val_ratio, seed):
 
 @hydra.main(version_base=None, config_path="../config", config_name="config")
 def main(config: DictConfig) -> None:
+    """Split the photos of every class and copy them to the split directory."""
     raw_dir = Path(to_absolute_path(config.data.raw_dir))
     split_dir = Path(to_absolute_path(config.data.split_dir))
 

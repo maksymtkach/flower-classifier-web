@@ -66,6 +66,7 @@ def train_model(config, dnn_model, train_set, validation_set):
 
 
 def flatten_dict(config: dict, prefix: str = "") -> dict:
+    """Turn nested settings into flat names for MLflow, such as "model.dropout"."""
     result = {}
 
     for key, value in config.items():
@@ -85,6 +86,7 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 
 @hydra.main(version_base="1.3", config_path="../config", config_name="config")
 def main(config):
+    """Train the model and log settings, metrics, plots and model to MLflow."""
     tf.keras.utils.set_random_seed(config.seed)
 
     mlflow.set_tracking_uri(uri=config.mlflow.tracking_uri)
