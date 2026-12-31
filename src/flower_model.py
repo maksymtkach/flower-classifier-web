@@ -83,25 +83,20 @@ def flatten_dict(config: dict, prefix: str = "") -> dict:
 
     return result
 
-
-@hydra.main(version_base="1.3", config_path="../config", config_name="config")
-def main(config):
+def run_training(config):
     """Train the model and log settings, metrics, plots and model to MLflow."""
     tf.keras.utils.set_random_seed(config.seed)
 
     mlflow.set_tracking_uri(uri=config.mlflow.tracking_uri)
-
     mlflow.set_experiment(config.mlflow.experiment_name)
 
     train_set, validation_set, image_cat = load_datasets(config)
-
     if train_set.class_names != config.data.class_names:
         raise ValueError(
             f"Class mismatch between {train_set.class_names} and {config.data.class_names}"
         )
 
     mlflow.keras.autolog()
-
     with mlflow.start_run():
         params = OmegaConf.to_container(config, resolve=True)
         mlflow.log_params(flatten_dict(params))
@@ -121,6 +116,12 @@ def main(config):
             "confusion_matrix.png",
         )
         mlflow.log_figure(get_training_curves(history.history), "training_curves.png")
+    return min(history.history["val_loss"])
+
+@hydra.main(version_base="1.3", config_path="../config", config_name="config")
+def main(config):
+    """Run the model training"""
+    run_training(config)
 
 
 if __name__ == "__main__":
